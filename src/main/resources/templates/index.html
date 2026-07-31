@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morales Picture | Registro de clientes</title>
+
+    <!-- Estilos principales del módulo Morales Picture. -->
+    <style>
+        /* Variables de color usadas en toda la interfaz. */
+        :root {
+            --black: #080808;
+            --dark: #151515;
+            --yellow: #f6c400;
+            --yellow-soft: #ffe066;
+            --white: #ffffff;
+            --muted: #b8b8b8;
+            --line: #303030;
+            --error: #ff6b6b;
+            --success: #7bd88f;
+        }
+
+        /* Ajuste general para que los tamaños respeten bordes y rellenos. */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Configuración visual general de la página. */
+        body {
+            margin: 0;
+            color: var(--white);
+            background: var(--black);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Encabezado principal con fondo oscuro y acento amarillo. */
+        .hero {
+            min-height: 430px;
+            background:
+                linear-gradient(90deg, rgba(8, 8, 8, 0.96), rgba(8, 8, 8, 0.78)),
+                radial-gradient(circle at 78% 32%, rgba(246, 196, 0, 0.32), transparent 28%),
+                linear-gradient(135deg, #111111, #2b2405);
+        }
+
+        /* Barra superior con nombre de marca y enlace al formulario. */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: min(1120px, calc(100% - 32px));
+            min-height: 76px;
+            margin: 0 auto;
+        }
+
+        /* Contenedor del logo de Morales Picture. */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 800;
+        }
+
+        /* Círculo amarillo con las iniciales MP. */
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            color: var(--black);
+            background: var(--yellow);
+            border-radius: 50%;
+        }
+
+        .navbar a {
+            color: var(--yellow);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* Contenido principal del encabezado. */
+        .hero-content {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+            padding-top: 86px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--yellow);
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            max-width: 760px;
+            margin-bottom: 16px;
+            font-size: clamp(2.4rem, 5vw, 4.5rem);
+            line-height: 1.02;
+        }
+
+        .hero-content p:last-child {
+            max-width: 640px;
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        /* Contenedor general de las secciones inferiores. */
+        .page {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 48px 0 72px;
+        }
+
+        /* Distribución en dos columnas: información y formulario. */
+        .layout {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* Tarjetas visuales para separar contenido. */
+        .panel {
+            background: var(--dark);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .intro-panel p,
+        .intro-panel li {
+            color: var(--muted);
+        }
+
+        .intro-panel strong {
+            color: var(--yellow-soft);
+        }
+
+        /* Agrupa campos en dos columnas. */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        /* Fila individual de cada campo del formulario. */
+        .form-row {
+            display: grid;
+            gap: 7px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        /* Estilo general para entradas, listas y observaciones. */
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-height: 44px;
+            color: var(--white);
+            background: #050505;
+            border: 1px solid #3a3a3a;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font: inherit;
+        }
+
+        /* Resalta el campo activo con el color amarillo del proyecto. */
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid rgba(246, 196, 0, 0.45);
+            border-color: var(--yellow);
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        /* Botón encargado de enviar el formulario al controlador. */
+        button {
+            width: 100%;
+            min-height: 48px;
+            color: var(--black);
+            background: var(--yellow);
+            border: 0;
+            border-radius: 6px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--yellow-soft);
+        }
+
+        /* Mensajes de error enviados por las validaciones del modelo Cliente. */
+        .error {
+            color: var(--error);
+            font-size: 0.86rem;
+        }
+
+        /* Mensaje de éxito cuando el cliente se guarda en MySQL. */
+        .success {
+            padding: 12px;
+            color: var(--success);
+            background: rgba(123, 216, 143, 0.08);
+            border: 1px solid rgba(123, 216, 143, 0.35);
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .counter {
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        /* Panel donde se muestran los clientes almacenados. */
+        .table-panel {
+            margin-top: 24px;
+            overflow-x: auto;
+        }
+
+        .section-title {
+            margin-bottom: 18px;
+        }
+
+        /* Tabla de registros consultados desde MySQL. */
+        table {
+            width: 100%;
+            min-width: 860px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--line);
+        }
+
+        th {
+            color: var(--black);
+            background: var(--yellow);
+        }
+
+        td {
+            color: var(--muted);
+        }
+
+        /* Ajustes para pantallas pequeñas. */
+        @media (max-width: 820px) {
+            .layout,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado con la identidad visual de Morales Picture. -->
+    <header class="hero">
+        <nav class="navbar">
+            <div class="brand">
+                <span class="brand-icon">MP</span>
+                <span>Morales Picture</span>
+            </div>
+            <a href="#registro">Registrar cliente</a>
+        </nav>
+
+        <!-- Presentación principal del módulo. -->
+        <section class="hero-content">
+            <p class="eyebrow">Fotografia profesional</p>
+            <h1>Registro de clientes para sesiones fotograficas</h1>
+            <p>
+                Modulo web codificado en Spring Boot y conectado a MySQL para guardar
+                clientes de Morales Picture.
+            </p>
+        </section>
+    </header>
+
+    <main class="page">
+        <!-- Sección principal: explicación del módulo y formulario de registro. -->
+        <section id="registro" class="layout">
+            <article class="panel intro-panel">
+                <p class="eyebrow">Modulo conectado</p>
+                <h2>Base de datos MySQL</h2>
+                <p>
+                    Cada cliente registrado queda almacenado en la tabla
+                    <strong>clientes</strong> de la base de datos
+                    <strong>morales_picture</strong>.
+                </p>
+            </article>
+
+            <!--
+                Formulario conectado al controlador ClienteController.
+                th:action envia la información al método guardarCliente.
+                th:object relaciona los campos con la entidad Cliente.
+            -->
+            <form class="panel form-panel" th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+                <h2>Registrar cliente</h2>
+
+                <!-- Mensaje de confirmación mostrado después de guardar en MySQL. -->
+                <p class="success" th:if="${mensaje}" th:text="${mensaje}"></p>
+
+                <!-- Campo nombre conectado con cliente.nombre. -->
+                <div class="form-row">
+                    <label for="nombre">Nombre</label>
+                    <input id="nombre" type="text" th:field="*{nombre}" placeholder="Ej: Ana Morales">
+                    <small class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></small>
+                </div>
+
+                <!-- Campo correo conectado con cliente.correo. -->
+                <div class="form-row">
+                    <label for="correo">Correo electronico</label>
+                    <input id="correo" type="email" th:field="*{correo}" placeholder="cliente@correo.com">
+                    <small class="error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></small>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Campo teléfono conectado con cliente.telefono. -->
+                    <div class="form-row">
+                        <label for="telefono">Telefono</label>
+                        <input id="telefono" type="text" th:field="*{telefono}" maxlength="20" placeholder="3001234567">
+                        <small class="error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></small>
+                    </div>
+
+                    <!-- Campo fecha conectado con cliente.fechaSesion. -->
+                    <div class="form-row">
+                        <label for="fechaSesion">Fecha de sesion</label>
+                        <input id="fechaSesion" type="date" th:field="*{fechaSesion}">
+                        <small class="error" th:if="${#fields.hasErrors('fechaSesion')}" th:errors="*{fechaSesion}"></small>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Lista de servicios disponibles de Morales Picture. -->
+                    <div class="form-row">
+                        <label for="servicio">Servicio</label>
+                        <select id="servicio" th:field="*{servicio}">
+                            <option value="">Seleccione</option>
+                            <option value="Bodas">Bodas</option>
+                            <option value="Retratos">Retratos</option>
+                            <option value="Eventos">Eventos</option>
+                            <option value="Producto">Producto</option>
+                        </select>
+                        <small class="error" th:if="${#fields.hasErrors('servicio')}" th:errors="*{servicio}"></small>
+                    </div>
+
+                    <!-- Lista de paquetes comerciales. -->
+                    <div class="form-row">
+                        <label for="paquete">Paquete</label>
+                        <select id="paquete" th:field="*{paquete}">
+                            <option value="">Seleccione</option>
+                            <option value="Basico">Basico</option>
+                            <option value="Premium">Premium</option>
+                            <option value="Editorial">Editorial</option>
+                        </select>
+                        <small class="error" th:if="${#fields.hasErrors('paquete')}" th:errors="*{paquete}"></small>
+                    </div>
+                </div>
+
+                <!-- Campo opcional para comentarios adicionales. -->
+                <div class="form-row">
+                    <label for="observaciones">Observaciones</label>
+                    <textarea id="observaciones" th:field="*{observaciones}" maxlength="180" rows="4"
+                              placeholder="Comentarios adicionales de la sesion"></textarea>
+                    <small class="counter" id="contador">0/180 caracteres</small>
+                    <small class="error" th:if="${#fields.hasErrors('observaciones')}" th:errors="*{observaciones}"></small>
+                </div>
+
+                <!-- Botón que envía los datos al backend para guardarlos en MySQL. -->
+                <button type="submit">Guardar Registro</button>
+            </form>
+        </section>
+
+        <!-- Tabla que muestra los clientes almacenados en la base de datos. -->
+        <section class="panel table-panel">
+            <div class="section-title">
+                <p class="eyebrow">Clientes guardados</p>
+                <h2>Registros almacenados</h2>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Telefono</th>
+                        <th>Servicio</th>
+                        <th>Fecha</th>
+                        <th>Paquete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Mensaje que aparece cuando no existen clientes registrados. -->
+                    <tr th:if="${#lists.isEmpty(clientes)}">
+                        <td colspan="7">No hay clientes registrados.</td>
+                    </tr>
+
+                    <!-- Recorre la lista clientes enviada desde ClienteController. -->
+                    <tr th:each="item : ${clientes}">
+                        <td th:text="${item.id}"></td>
+                        <td th:text="${item.nombre}"></td>
+                        <td th:text="${item.correo}"></td>
+                        <td th:text="${item.telefono}"></td>
+                        <td th:text="${item.servicio}"></td>
+                        <td th:text="${item.fechaSesion}"></td>
+                        <td th:text="${item.paquete}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <!-- Script pequeño para mostrar el contador de caracteres de observaciones. -->
+    <script>
+        const observaciones = document.querySelector('#observaciones');
+        const contador = document.querySelector('#contador');
+
+        if (observaciones && contador) {
+            const actualizarContador = () => {
+                contador.textContent = `${observaciones.value.length}/180 caracteres`;
+            };
+
+            observaciones.addEventListener('input', actualizarContador);
+            actualizarContador();
+        }
+    </script>
+</body>
+</html>
